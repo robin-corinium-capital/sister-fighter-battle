@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sister Fighter Battle! 🎮</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 95vw;
+        }
+
+        canvas {
+            display: block;
+            background: #1a1a2e;
+        }
+
+        #menuScreen, #weaponSelect, #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        h1 {
+            color: #ff006e;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 #ffbe0b;
+        }
+
+        h2 {
+            color: #8338ec;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff006e, #8338ec);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            font-family: 'Comic Sans MS', cursive;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .weapon-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .weapon-btn {
+            padding: 20px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #06ffa5, #4fb4ff);
+        }
+
+        .instructions {
+            background: #fff3b0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .instructions p {
+            margin: 5px 0;
+            color: #333;
+        }
+
+        #gameOver {
+            display: none;
+        }
+
+        .winner-text {
+            font-size: 2em;
+            color: #ff006e;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="1200" height="700"></canvas>
+        
+        <div id="menuScreen">
+            <h1>SISTER FIGHTER! 💥</h1>
+            <p style="font-size: 1.2em; color: #333; margin-bottom: 30px;">
+                Big Sis vs Annoying Sis - Epic Bedroom Battle!
+            </p>
+            <div class="instructions">
+                <h3 style="color: #8338ec;">How to Play:</h3>
+                <p><strong>Movement:</strong> Arrow Keys (← →)</p>
+                <p><strong>Jump:</strong> Up Arrow (↑)</p>
+                <p><strong>Attack:</strong> Spacebar</p>
+                <p><strong>Goal:</strong> Knock out your opponent! First to 0 health loses!</p>
+            </div>
+            <button onclick="game.startWeaponSelect()">START GAME! 🎮</button>
+        </div>
+
+        <div id="weaponSelect" style="display: none;">
+            <h2>Choose Your Weapon!</h2>
+            <p style="margin-bottom: 20px;">Pick your household weapon wisely...</p>
+            <div class="weapon-grid">
+                <button class="weapon-btn" onclick="game.selectWeapon('pillow')">☁️ Pillow</button>
+                <button class="weapon-btn" onclick="game.selectWeapon('spatula')">🍳 Spatula</button>
+                <button class="weapon-btn" onclick="game.selectWeapon('hairbrush')">🪮 Hairbrush</button>
+                <button class="weapon-btn" onclick="game.selectWeapon('remote')">📱 Remote</button>
+                <button class="weapon-btn" onclick="game.selectWeapon('shoe')">👟 Shoe</button>
+                <button class="weapon-btn" onclick="game.selectWeapon('book')">📕 Book</button>
+            </div>
+        </div>
+
+        <div id="gameOver">
+            <div class="winner-text" id="winnerText"></div>
+            <button onclick="game.restart()">Play Again! 🔄</button>
+            <button onclick="game.backToMenu()">Main Menu</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

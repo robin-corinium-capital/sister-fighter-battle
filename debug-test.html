@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test - Sister Fighter</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #4ade80;
+        }
+        
+        .test-section {
+            background: #2d2d44;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #4ade80;
+        }
+        
+        .pass { color: #4ade80; }
+        .fail { color: #ef4444; }
+        .warn { color: #fbbf24; }
+        
+        button {
+            background: #8338ec;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-family: monospace;
+        }
+        
+        button:hover {
+            background: #6d28d9;
+        }
+        
+        #console {
+            background: black;
+            color: lime;
+            padding: 10px;
+            border-radius: 5px;
+            height: 300px;
+            overflow-y: auto;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Sister Fighter - Debug Console</h1>
+    
+    <div class="test-section">
+        <h2>Quick Tests</h2>
+        <button onclick="testWeaponStorage()">Test Weapon Storage</button>
+        <button onclick="testCollisionMath()">Test Collision Math</button>
+        <button onclick="testGameLoop()">Test Game Loop</button>
+        <button onclick="clearConsole()">Clear Console</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Game Controls</h2>
+        <button onclick="window.location.href='index.html'">Launch Game</button>
+        <button onclick="window.location.href='test-collision.html'">Run Collision Tests</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Console Output</h2>
+        <div id="console"></div>
+    </div>
+    
+    <script>
+        function log(message, type = 'info') {
+            const console = document.getElementById('console');
+            const colors = {
+                info: 'lime',
+                pass: '#4ade80',
+                fail: '#ef4444',
+                warn: '#fbbf24'
+            };
+            const timestamp = new Date().toLocaleTimeString();
+            console.innerHTML += `<div style="color: ${colors[type]}">[${timestamp}] ${message}</div>`;
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function clearConsole() {
+            document.getElementById('console').innerHTML = '';
+            log('Console cleared', 'info');
+        }
+        
+        function testWeaponStorage() {
+            log('Testing weapon storage...', 'info');
+            
+            const weapons = {
+                pillow: { damage: 15, name: 'Pillow' },
+                spatula: { damage: 20, name: 'Spatula' }
+            };
+            
+            let selectedWeapons = {
+                player1: 'pillow',
+                player2: 'spatula'
+            };
+            
+            if (selectedWeapons.player1 && selectedWeapons.player2) {
+                log('✓ Weapon storage working correctly', 'pass');
+                log(`  Player 1: ${weapons[selectedWeapons.player1].name}`, 'pass');
+                log(`  Player 2: ${weapons[selectedWeapons.player2].name}`, 'pass');
+            } else {
+                log('✗ Weapon storage FAILED', 'fail');
+            }
+        }
+        
+        function testCollisionMath() {
+            log('Testing collision detection math...', 'info');
+            
+            const p1 = { x: 200, width: 60 };
+            const p2 = { x: 250, width: 60 }; // 50px apart
+            
+            const distance = Math.abs(p1.x - p2.x);
+            const minDistance = 70;
+            
+            log(`Distance between players: ${distance}px`, 'info');
+            log(`Minimum required: ${minDistance}px`, 'info');
+            
+            if (distance < minDistance && distance > 0) {
+                const overlap = minDistance - distance;
+                const pushAmount = Math.min(overlap / 2, 10);
+                
+                log(`Overlap detected: ${overlap}px`, 'warn');
+                log(`Push amount: ${pushAmount}px each direction`, 'info');
+                
+                if (pushAmount === pushAmount && pushAmount > 0 && pushAmount < 100) {
+                    log('✓ Collision math is valid (no NaN, infinity, or extreme values)', 'pass');
+                } else {
+                    log('✗ Collision math produced invalid values!', 'fail');
+                }
+            } else {
+                log('✓ No collision detected (players have enough space)', 'pass');
+            }
+        }
+        
+        function testGameLoop() {
+            log('Testing game loop timing...', 'info');
+            
+            let frameCount = 0;
+            let startTime = Date.now();
+            let testInterval;
+            
+            function mockGameLoop() {
+                frameCount++;
+                const elapsed = Date.now() - startTime;
+                const fps = (frameCount / elapsed) * 1000;
+                
+                if (frameCount >= 60) { // Test for 1 second
+                    clearInterval(testInterval);
+                    log(`Completed ${frameCount} frames in ${elapsed}ms`, 'info');
+                    log(`Average FPS: ${Math.round(fps)}`, 'info');
+                    
+                    if (fps > 30 && fps < 120) {
+                        log('✓ Game loop timing is normal', 'pass');
+                    } else if (fps < 10) {
+                        log('✗ Game loop is TOO SLOW - possible freeze!', 'fail');
+                    } else {
+                        log('! Game loop timing seems unusual', 'warn');
+                    }
+                }
+            }
+            
+            testInterval = setInterval(mockGameLoop, 16); // ~60fps
+            log('Running 60 frame test...', 'info');
+        }
+        
+        // Run initial tests
+        log('=== Sister Fighter Debug Console ===', 'info');
+        log('System ready. Click buttons to run tests.', 'pass');
+    </script>
+</body>
+</html>

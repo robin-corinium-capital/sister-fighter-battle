@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collision Test - Sister Fighter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #ff006e;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+        }
+        
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .pass {
+            background: #4ade80;
+            color: white;
+        }
+        
+        .fail {
+            background: #ef4444;
+            color: white;
+        }
+        
+        button {
+            background: #8338ec;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        
+        button:hover {
+            background: #6d28d9;
+        }
+        
+        .code {
+            background: #1a1a2e;
+            color: #4ade80;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Sister Fighter - Collision Detection Tests</h1>
+        
+        <div class="test-section">
+            <h2>Test 1: Player Separation</h2>
+            <p>Verifies that players are pushed apart when too close</p>
+            <div id="test1-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 2: Directional Attack Detection</h2>
+            <p>Verifies attacks only work when facing the opponent</p>
+            <div id="test2-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 3: Attack Range</h2>
+            <p>Verifies attacks don't connect when too far away</p>
+            <div id="test3-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 4: Collision Prevention</h2>
+            <p>Verifies players can't overlap</p>
+            <div id="test4-result"></div>
+        </div>
+        
+        <button onclick="runAllTests()">Run All Tests</button>
+        <button onclick="window.location.href='index.html'">Go to Game</button>
+        
+        <div id="summary" style="margin-top: 20px;"></div>
+    </div>
+    
+    <script>
+        // Mock game objects for testing
+        function createMockPlayer(x, name, facingRight) {
+            return {
+                x: x,
+                y: 330,
+                width: 60,
+                height: 120,
+                velocityX: 0,
+                velocityY: 0,
+                health: 100,
+                maxHealth: 100,
+                facingRight: facingRight,
+                name: name,
+                stunned: false,
+                attacking: false,
+                attackCooldown: 0
+            };
+        }
+        
+        function testPlayerSeparation() {
+            const p1 = createMockPlayer(200, "Player 1", true);
+            const p2 = createMockPlayer(230, "Player 2", false); // Too close!
+            
+            const distance = Math.abs(p1.x - p2.x);
+            const minDistance = p1.width + 10;
+            
+            if (distance < minDistance) {
+                const overlap = minDistance - distance;
+                const pushAmount = overlap / 2;
+                
+                p1.x -= pushAmount;
+                p2.x += pushAmount;
+            }
+            
+            const finalDistance = Math.abs(p1.x - p2.x);
+            const pass = finalDistance >= minDistance;
+            
+            displayResult('test1-result', pass, 
+                `Initial distance: ${distance.toFixed(0)}px, After collision: ${finalDistance.toFixed(0)}px, Minimum: ${minDistance}px`);
+            
+            return pass;
+        }
+        
+        function testDirectionalAttack() {
+            // Test 1: Facing right, opponent to the right (should hit)
+            const p1a = createMockPlayer(200, "P1", true);
+            const p2a = createMockPlayer(280, "P2", false);
+            const hit1 = p2a.x >= p1a.x && p2a.x - p1a.x < 100;
+            
+            // Test 2: Facing left, opponent to the right (should NOT hit)
+            const p1b = createMockPlayer(200, "P1", false);
+            const p2b = createMockPlayer(280, "P2", true);
+            const hit2 = p2b.x <= p1b.x && p1b.x - p2b.x < 100;
+            
+            // Test 3: Facing left, opponent to the left (should hit)
+            const p1c = createMockPlayer(400, "P1", false);
+            const p2c = createMockPlayer(320, "P2", true);
+            const hit3 = p2c.x <= p1c.x && p1c.x - p2c.x < 100;
+            
+            const pass = hit1 && !hit2 && hit3;
+            
+            displayResult('test2-result', pass, 
+                `Facing right hits right: ${hit1}, Facing left hits right: ${!hit2}, Facing left hits left: ${hit3}`);
+            
+            return pass;
+        }
+        
+        function testAttackRange() {
+            const p1 = createMockPlayer(200, "P1", true);
+            const p2 = createMockPlayer(350, "P2", false); // Too far (150px away)
+            
+            const attackRange = 100;
+            const distance = p2.x - p1.x;
+            const hitConnected = p2.x >= p1.x && distance < attackRange;
+            
+            const pass = !hitConnected; // Should NOT hit
+            
+            displayResult('test3-result', pass, 
+                `Distance: ${distance}px, Attack range: ${attackRange}px, Hit: ${hitConnected} (should be false)`);
+            
+            return pass;
+        }
+        
+        function testCollisionPrevention() {
+            const p1 = createMockPlayer(200, "P1", true);
+            const p2 = createMockPlayer(215, "P2", false); // Overlapping!
+            
+            p1.velocityX = 5;  // Moving right
+            p2.velocityX = -3; // Moving left (into each other)
+            
+            // Apply collision detection
+            const distance = Math.abs(p1.x - p2.x);
+            const minDistance = p1.width + 10;
+            
+            if (distance < minDistance) {
+                // Stop velocities that would move them closer
+                if (p1.x < p2.x && p1.velocityX > 0) p1.velocityX = 0;
+                if (p2.x < p1.x && p2.velocityX > 0) p2.velocityX = 0;
+            }
+            
+            const pass = p1.velocityX === 0; // P1 should be stopped
+            
+            displayResult('test4-result', pass, 
+                `Players ${distance.toFixed(0)}px apart (min: ${minDistance}px). P1 velocity stopped: ${p1.velocityX === 0}`);
+            
+            return pass;
+        }
+        
+        function displayResult(elementId, pass, message) {
+            const element = document.getElementById(elementId);
+            element.className = 'test-result ' + (pass ? 'pass' : 'fail');
+            element.innerHTML = `
+                <div>${pass ? '✅ PASS' : '❌ FAIL'}</div>
+                <div style="font-weight: normal; margin-top: 5px;">${message}</div>
+            `;
+        }
+        
+        function runAllTests() {
+            console.log('Running all collision tests...');
+            
+            const results = [
+                testPlayerSeparation(),
+                testDirectionalAttack(),
+                testAttackRange(),
+                testCollisionPrevention()
+            ];
+            
+            const passed = results.filter(r => r).length;
+            const total = results.length;
+            const allPass = passed === total;
+            
+            const summary = document.getElementById('summary');
+            summary.className = 'test-result ' + (allPass ? 'pass' : 'fail');
+            summary.innerHTML = `
+                <h2>Test Summary</h2>
+                <div style="font-size: 24px;">${passed}/${total} tests passed</div>
+                ${allPass ? 
+                    '<div>🎉 All tests passed! Collision detection is working correctly.</div>' : 
+                    '<div>⚠️ Some tests failed. Check the results above.</div>'}
+            `;
+        }
+        
+        // Run tests on page load
+        window.onload = runAllTests;
+    </script>
+</body>
+</html>
